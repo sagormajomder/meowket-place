@@ -1,4 +1,4 @@
-import { SignedIn, SignedOut } from '@clerk/nextjs';
+import { Show } from '@clerk/nextjs';
 import { currentUser } from '@clerk/nextjs/server';
 import Link from 'next/link';
 import MenuLinks from './MenuLinks';
@@ -31,7 +31,7 @@ export default async function Navbar() {
             </svg>
           </div>
           <ul
-            tabIndex='-1'
+            tabIndex={1}
             className='menu menu-sm dropdown-content bg-base-100 rounded-box z-1 mt-3 w-52 p-2 shadow'>
             <MenuLinks />
           </ul>
@@ -49,12 +49,12 @@ export default async function Navbar() {
       </div>
       {/* Nav End */}
       <div className='navbar-end'>
-        <SignedOut>
+        <Show when='signed-out'>
           <Link href='/login' className='btn btn-primary text-neutral'>
             Login
           </Link>
-        </SignedOut>
-        <SignedIn>
+        </Show>
+        <Show when='signed-in'>
           {/* <div className='dropdown dropdown-end'>
             <div tabIndex={0} role='image' className='cursor-pointer m-1'>
               <Image
@@ -104,7 +104,7 @@ export default async function Navbar() {
             </ul>
           </div> */}
           <UserSignIn />
-        </SignedIn>
+        </Show>
       </div>
     </div>
   );

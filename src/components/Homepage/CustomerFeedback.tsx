@@ -33,7 +33,7 @@ export default function CustomerFeedback() {
           </div>
           {/* -- customer feedback */}
           <div className='relative sm:h-135 flex items-center justify-center lg:basis-3/5'>
-            <div className='flex flex-col sm:z-10 pt-10 px-10 pb-5 bg-white rounded-md relative sm:-translate-x-5 lg:-translate-x-0 sm:max-w-[82%] lg:max-w-[70%] md:max-w-[75%]'>
+            <div className='flex flex-col sm:z-10 pt-10 px-10 pb-5 bg-white rounded-md relative sm:-translate-x-5 lg:translate-x-0 sm:max-w-[82%] lg:max-w-[70%] md:max-w-[75%]'>
               <figure className='bg-white p-1 rounded-full absolute -top-5 -left-5'>
                 <Image
                   src='/client.png'

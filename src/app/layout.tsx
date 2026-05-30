@@ -13,13 +13,15 @@ export const metadata = {
   description: 'Your one‑stop shop for happy pets',
 };
 
-export default function RootLayout({ children }) {
+export default function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
   return (
-    <ClerkProvider>
-      <html lang='en'>
-        <body>{children}</body>
-      </html>
-      <Toaster />
-    </ClerkProvider>
+    <html lang='en'>
+      <body>
+        <ClerkProvider>{children}</ClerkProvider>
+        <Toaster />
+      </body>
+    </html>
   );
 }

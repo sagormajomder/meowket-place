@@ -8,7 +8,9 @@ export const metadata = {
   description: 'Your one‑stop shop for happy pets',
 };
 
-export default function RootLayout({ children }) {
+export default function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
   return (
     <div className='grid grid-rows-[auto_1fr_auto] min-h-screen'>
       <header className='shadow-sm py-1.5 sticky top-0 z-100 bg-white'>

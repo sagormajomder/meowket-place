@@ -17,7 +17,7 @@ export default function ProductCard({
           alt={productName}
           width={400}
           height={300}
-          quality={[75, 90]}
+          quality={90}
           className='w-full h-48 object-cover group-hover:scale-120 transition duration-300'
         />
         <div className='absolute top-2 right-2 z-10'>

@@ -23,19 +23,19 @@ export default function BuyNow({ productName, price }) {
           productName,
           buyerEmail: user?.primaryEmailAddress?.emailAddress,
         }),
-      }
+      },
     );
 
     const result = await res.json();
-    console.log(result);
+    console.log('Result', result);
     const { url, error = '' } = result;
+
+    if (error) {
+      toast.error(result.error);
+    }
 
     if (url) {
       redirect(url);
-    }
-
-    if (result.error) {
-      toast.error(result.error);
     }
   }
   return (
