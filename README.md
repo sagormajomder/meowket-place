@@ -46,6 +46,8 @@ Create a .env file in the root directory and add the following environment varia
    MONGODB_URI=<get from mongodb>
    NEXT_PUBLIC_BASE_URL=http://localhost:3000
    NEXT_PUBLIC_IMGBB_API_KEY=<get from imgbb>
+   NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=<get from stripe>
+   STRIPE_SECRET_KEY=<get from stripe>
 
 ```
 
