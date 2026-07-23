@@ -1,52 +1,66 @@
-import { currentUser } from '@clerk/nextjs/server';
-import { headers } from 'next/headers';
+import { getMyOrders } from '@/actions/order';
+import { Card, CardContent } from '@/components/ui/card';
+import { Calendar, Receipt, Hash } from 'lucide-react';
 
-export default async function page() {
-  const user = await currentUser();
-  const headersList = await headers();
-  const res = await fetch(
-    `${process.env.NEXT_PUBLIC_BASE_URL}/api/my-orders?email=${user?.primaryEmailAddress.emailAddress}`,
-    {
-      headers: {
-        'Content-Type': 'application/json',
-        Cookie: headersList.get('cookie') || '',
-      },
-    }
-  );
-  const data = await res.json();
-  // console.log(data);
+export default async function MyOrdersPage() {
+  const result = await getMyOrders();
+  const data: any[] = result.success ? (result.data || []) : [];
+
   return (
-    <section>
-      <h1 className='text-4xl mb-4 font-bold'>My Orders</h1>
+    <section className='py-6 max-w-5xl mx-auto'>
+      <h1 className='text-3xl font-extrabold tracking-tight mb-6 flex items-center gap-2'>
+        <Receipt className='h-8 w-8 text-primary-dark' />
+        <span>My Orders</span>
+      </h1>
 
-      <div className='overflow-x-auto rounded-box border border-base-content/5 bg-base-100'>
-        <table className='table'>
-          {/* head */}
-          <thead>
-            <tr>
-              <th>SL.</th>
-              <th>Product Name</th>
-              <th>Quantity</th>
-              <th>Total Amount</th>
-              <th>Transaction Id</th>
-              <th>Payment Date</th>
-            </tr>
-          </thead>
-          <tbody>
-            {/* row 1 */}
-            {data.map((payment, i) => (
-              <tr key={i}>
-                <th>{i + 1}</th>
-                <td>{payment.productName}</td>
-                <td>{payment.quantity}</td>
-                <td>{payment.amount}</td>
-                <td>{payment.transactionId}</td>
-                <td>{new Date(payment.paidAt).toDateString()}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      {data.length === 0 ? (
+        <div className='text-center py-16 bg-muted/20 border border-dashed rounded-xl'>
+          <p className='text-muted-foreground font-medium'>You haven&apos;t placed any orders yet.</p>
+        </div>
+      ) : (
+        <Card className='overflow-hidden border border-border shadow-sm'>
+          <CardContent className='p-0'>
+            <div className='overflow-x-auto'>
+              <table className='w-full text-sm text-left border-collapse'>
+                <thead>
+                  <tr className='bg-muted/50 border-b border-border text-muted-foreground font-semibold'>
+                    <th className='p-4 w-16 text-center'>SL</th>
+                    <th className='p-4'>Product Name</th>
+                    <th className='p-4 w-24 text-center'>Quantity</th>
+                    <th className='p-4 w-32'>Total Amount</th>
+                    <th className='p-4'>Transaction ID</th>
+                    <th className='p-4 w-44'>Payment Date</th>
+                  </tr>
+                </thead>
+                <tbody className='divide-y divide-border/65'>
+                  {data.map((payment, i) => (
+                    <tr key={payment._id} className='hover:bg-muted/20 transition-colors'>
+                      <td className='p-4 text-center font-medium'>{i + 1}</td>
+                      <td className='p-4 font-semibold text-foreground'>{payment.productName}</td>
+                      <td className='p-4 text-center font-medium'>{payment.quantity}</td>
+                      <td className='p-4 font-bold text-primary-dark'>৳ {payment.amount}</td>
+                      <td className='p-4 font-mono text-xs text-muted-foreground flex items-center gap-1.5 pt-5.5'>
+                        <Hash className='h-3.5 w-3.5' />
+                        {payment.transactionId}
+                      </td>
+                      <td className='p-4 text-muted-foreground text-xs'>
+                        <div className='flex items-center gap-1.5'>
+                          <Calendar className='h-3.5 w-3.5' />
+                          {new Date(payment.paidAt).toLocaleDateString('en-US', {
+                            year: 'numeric',
+                            month: 'short',
+                            day: 'numeric',
+                          })}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </CardContent>
+        </Card>
+      )}
     </section>
   );
 }

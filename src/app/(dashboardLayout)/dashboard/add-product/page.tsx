@@ -1,163 +1,172 @@
 'use client';
+
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { toast } from 'sonner';
+import { Loader2 } from 'lucide-react';
 import Container from '@/components/Container';
 import SectionTitle from '@/components/SectionTitle';
-import { useUser } from '@clerk/nextjs';
-import { useRouter } from 'next/navigation';
-import { useForm } from 'react-hook-form';
-import toast from 'react-hot-toast';
+import { addProduct } from '@/actions/product';
+import { addProductSchema, AddProductInput } from '@/lib/validations/product';
+import { uploadImageToImgBB } from '@/actions/upload';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
 
 export default function AddProduct() {
+  const router = useRouter();
+  const [isPending, setIsPending] = useState(false);
+
   const {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm();
+    reset,
+  } = useForm({
+    resolver: zodResolver(addProductSchema),
+  });
 
-  const { user } = useUser();
-  const router = useRouter();
+  async function handleAddProduct(data: any) {
 
-  async function handleAddProduct(data) {
-    const { productName, shortDesc, fullDesc, productPrice, photo } = data;
-    const imageFile = photo[0];
-    const formData = new FormData();
-    formData.append('image', imageFile);
+    setIsPending(true);
+    const photoToastId = toast.loading('Uploading product image...');
 
-    const res = await fetch(
-      `https://api.imgbb.com/1/upload?key=${process.env.NEXT_PUBLIC_IMGBB_API_KEY}`,
-      {
-        method: 'POST',
-        body: formData,
+    try {
+      const imageFile = data.photo[0];
+      const formData = new FormData();
+      formData.append('image', imageFile);
+
+      const uploadResult = await uploadImageToImgBB(formData);
+
+      if (!uploadResult.success) {
+        throw new Error(uploadResult.error || 'Image upload failed');
       }
-    );
 
-    const photoResult = await res.json();
-    const photoUrl = photoResult.data.url;
+      const photoUrl = uploadResult.url;
 
-    const newProduct = {
-      productName,
-      shortDesc,
-      fullDesc,
-      productPrice,
-      photoUrl,
-      userName: user?.fullName ?? '',
-      userEmail: user?.primaryEmailAddress.emailAddress ?? '',
-      userPhoto:
-        user?.imageUrl ??
-        'https://i.ibb.co.com/fzYGmQj8/avatar-placeholder.gif',
+      toast.loading('Saving product to database...', { id: photoToastId });
 
-      createdAt: new Date(),
-    };
+      const response = await addProduct({
+        productName: data.productName,
+        shortDesc: data.shortDesc,
+        fullDesc: data.fullDesc,
+        productPrice: data.productPrice,
+        photoUrl,
+      });
 
-    const response = await fetch(
-      `${process.env.NEXT_PUBLIC_BASE_URL}/api/add-product`,
-      {
-        method: 'POST',
-        credentials: 'include',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(newProduct),
+      if (response.success) {
+        toast.success('Successfully product has been added', { id: photoToastId });
+        reset();
+        router.push('/dashboard/my-product');
+      } else {
+        toast.error(response.error || 'Failed to add product', { id: photoToastId });
       }
-    );
-
-    const resData = await response.json();
-
-    if (resData.id) {
-      toast.success('Successfully product has been added');
-      router.push('/dashboard/my-product');
-    } else {
-      toast.error('Some error occured! Please try again');
-      console.log(resData.error);
+    } catch (error: any) {
+      console.error(error);
+      toast.error(error.message || 'Something went wrong', { id: photoToastId });
+    } finally {
+      setIsPending(false);
     }
   }
+
   return (
-    <section className='h-full py-14'>
+    <section className='h-full'>
       <Container>
         <SectionTitle
           title='Add Product'
           desc='Where every pet finds what they love'
         />
         <form
-          className='max-w-4xl mx-auto'
-          onSubmit={handleSubmit(handleAddProduct)}>
-          <fieldset className='fieldset'>
-            <label htmlFor='p-name' className='label'>
-              Product Name
-            </label>
-            <input
+          className='max-w-2xl mx-auto space-y-6 bg-card p-6 rounded-xl border border-border shadow-sm'
+          onSubmit={handleSubmit(handleAddProduct)}
+        >
+          <div className='space-y-2'>
+            <Label htmlFor='p-name'>Product Name</Label>
+            <Input
               id='p-name'
               type='text'
-              className='input w-full'
-              placeholder='Product Name'
-              {...register('productName', { required: true })}
+              placeholder='Enter product name'
+              disabled={isPending}
+              {...register('productName')}
             />
-            {errors.productName?.type === 'required' && (
-              <span className='text-red-400'>Product Name is required!</span>
+            {errors.productName && (
+              <p className='text-destructive text-xs'>{errors.productName.message}</p>
             )}
-            <label htmlFor='p-short-desc' className='label'>
-              Short Description
-            </label>
-            <input
+          </div>
+
+          <div className='space-y-2'>
+            <Label htmlFor='p-short-desc'>Short Description</Label>
+            <Input
               id='p-short-desc'
               type='text'
-              className='input w-full'
-              placeholder='Short Description'
-              {...register('shortDesc', { required: true })}
+              placeholder='Brief summary of the product'
+              disabled={isPending}
+              {...register('shortDesc')}
             />
-            {errors.shortDesc?.type === 'required' && (
-              <span className='text-red-400'>
-                Product short description is required!
-              </span>
+            {errors.shortDesc && (
+              <p className='text-destructive text-xs'>{errors.shortDesc.message}</p>
             )}
-            <label htmlFor='p-full-desc' className='label'>
-              Full Description
-            </label>
-            <input
+          </div>
+
+          <div className='space-y-2'>
+            <Label htmlFor='p-full-desc'>Full Description</Label>
+            <Textarea
               id='p-full-desc'
-              type='text'
-              className='input w-full'
-              placeholder='Full Description'
-              {...register('fullDesc', { required: true })}
+              placeholder='Detailed description, features, specs...'
+              rows={5}
+              disabled={isPending}
+              {...register('fullDesc')}
             />
-            {errors.fullDesc?.type === 'required' && (
-              <span className='text-red-400'>
-                Product full description is required!
-              </span>
+            {errors.fullDesc && (
+              <p className='text-destructive text-xs'>{errors.fullDesc.message}</p>
             )}
+          </div>
 
-            <label htmlFor='p-price' className='label'>
-              Product Price
-            </label>
-
-            <input
+          <div className='space-y-2'>
+            <Label htmlFor='p-price'>Product Price (৳)</Label>
+            <Input
               id='p-price'
               type='number'
               step={0.1}
-              className='input pr-10 w-full'
-              placeholder='Product Price'
-              {...register('productPrice', { required: true })}
+              placeholder='Product price'
+              disabled={isPending}
+              {...register('productPrice')}
             />
-            {errors.productPrice?.type === 'required' && (
-              <span className='text-red-400'>Product Price is required!</span>
+            {errors.productPrice && (
+              <p className='text-destructive text-xs'>{errors.productPrice.message}</p>
             )}
+          </div>
 
-            <label htmlFor='image' className='label'>
-              Product Photo
-            </label>
-            <input
-              className='file-input'
-              type='file'
-              {...register('photo', { required: true })}
+          <div className='space-y-2'>
+            <Label htmlFor='image'>Product Photo</Label>
+            <Input
               id='image'
+              type='file'
+              accept='image/*'
+              disabled={isPending}
+              className='cursor-pointer file:font-medium file:text-primary file:bg-primary/10 file:rounded-md file:border-0 file:px-2.5 file:py-1 file:mr-2 hover:file:bg-primary/20 file:transition-colors'
+              {...register('photo')}
             />
-            {errors.photo?.type === 'required' && (
-              <span className='text-red-400'>Photo is required!</span>
+            {errors.photo && (
+              <p className='text-destructive text-xs'>
+                {errors.photo.message as string}
+              </p>
             )}
+          </div>
 
-            <button type='submit' className='btn btn-primary text-neutral mt-4'>
-              Add Product
-            </button>
-          </fieldset>
+          <Button type='submit' disabled={isPending} className='w-full py-6 font-semibold bg-gradient-to-r from-grad-1 to-grad-2 text-white border-none shadow-none hover:opacity-90 transition-opacity'>
+            {isPending ? (
+              <>
+                <Loader2 className='mr-2 h-4 w-4 animate-spin' />
+                Adding Product...
+              </>
+            ) : (
+              'Add Product'
+            )}
+          </Button>
         </form>
       </Container>
     </section>

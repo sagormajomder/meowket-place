@@ -1,108 +1,67 @@
+import { Button } from '@/components/ui/button';
+import {
+  Sheet,
+  SheetContent,
+  SheetTitle,
+  SheetTrigger,
+} from '@/components/ui/sheet';
 import { Show } from '@clerk/nextjs';
-import { currentUser } from '@clerk/nextjs/server';
+import { Menu } from 'lucide-react';
 import Link from 'next/link';
 import MenuLinks from './MenuLinks';
 import UserSignIn from './UserSignIn';
 
 export default async function Navbar() {
-  // const { isLoaded, isSignedIn, user } = useUser();
-
-  const user = await currentUser();
-  // console.log(user);
-
   return (
-    <div className='navbar'>
-      {/* Nav Start */}
-      <div className='navbar-start'>
-        <div className='dropdown'>
-          <div tabIndex={0} role='button' className='btn btn-ghost lg:hidden'>
-            <svg
-              xmlns='http://www.w3.org/2000/svg'
-              className='h-5 w-5'
-              fill='none'
-              viewBox='0 0 24 24'
-              stroke='currentColor'>
-              <path
-                strokeLinecap='round'
-                strokeLinejoin='round'
-                strokeWidth='2'
-                d='M4 6h16M4 12h8m-8 6h16'
-              />{' '}
-            </svg>
-          </div>
-          <ul
-            tabIndex={1}
-            className='menu menu-sm dropdown-content bg-base-100 rounded-box z-1 mt-3 w-52 p-2 shadow'>
-            <MenuLinks />
-          </ul>
+    <div className='flex items-center justify-between h-16 w-full'>
+      {/* Brand logo */}
+      <div className='flex items-center gap-2'>
+        {/* Mobile menu trigger */}
+        <div className='lg:hidden'>
+          <Sheet>
+            <SheetTrigger
+              render={
+                <Button variant='ghost' size='icon' className='mr-2'>
+                  <Menu className='h-5 w-5' />
+                  <span className='sr-only'>Toggle menu</span>
+                </Button>
+              }
+            />
+
+            <SheetContent side='left' className='w-60 pt-12'>
+              <SheetTitle className='text-center mb-6 font-bold text-xl'>
+                Meowket<span className='text-primary-dark'>Place</span>
+              </SheetTitle>
+              <nav className='flex flex-col gap-4 mt-4 ml-6'>
+                <MenuLinks isMobile />
+              </nav>
+            </SheetContent>
+          </Sheet>
         </div>
-        <Link href='/' className='text-xl font-semibold flex'>
+
+        <Link href='/' className='text-xl font-bold flex tracking-tight'>
           Meowket
           <span className='text-primary-dark'>Place</span>
         </Link>
       </div>
-      {/* Nav Center */}
-      <div className='navbar-center hidden lg:flex'>
-        <ul className='menu menu-horizontal px-1'>
+
+      {/* Nav Links (Desktop) */}
+      <div className='hidden lg:flex items-center gap-6'>
+        <nav className='flex items-center gap-6'>
           <MenuLinks />
-        </ul>
+        </nav>
       </div>
-      {/* Nav End */}
-      <div className='navbar-end'>
+
+      {/* Auth End */}
+      <div className='flex items-center gap-4'>
         <Show when='signed-out'>
-          <Link href='/login' className='btn btn-primary text-neutral'>
-            Login
+          <Link href='/login'>
+            <Button className='rounded-full px-5 bg-gradient-to-r from-grad-1 to-grad-2 text-white font-medium hover:opacity-90 transition-opacity'>
+              Login
+            </Button>
           </Link>
         </Show>
         <Show when='signed-in'>
-          {/* <div className='dropdown dropdown-end'>
-            <div tabIndex={0} role='image' className='cursor-pointer m-1'>
-              <Image
-                src={
-                  user?.imageUrl ??
-                  'https://i.ibb.co.com/fzYGmQj8/avatar-placeholder.gif'
-                }
-                alt={user?.firstName ?? ''}
-                width={40}
-                height={40}
-                className='rounded-full'
-              />
-            </div>
-            <ul
-              tabIndex='-1'
-              className='dropdown-content bg-base-100 rounded-box z-10 w-52 p-2 shadow-sm space-y-1'>
-              <li>
-                <h3 className='text-2xl text-center text-secondary'>
-                  {user?.fullName}
-                </h3>
-              </li>
-              <li>({user?.primaryEmailAddress.emailAddress})</li>
-              <hr className='mb-3' />
-              <li className='mb-2'>
-                <Link
-                  prefetch={false}
-                  className='hover:text-primary-dark'
-                  href='/dashboard/add-product'>
-                  Add Product
-                </Link>
-              </li>
-              <li className='mb-2'>
-                <Link
-                  prefetch={false}
-                  className='hover:text-primary-dark'
-                  href='/dashboard/my-product'>
-                  Manage Product
-                </Link>
-              </li>
-              <li>
-                <SignOutButton>
-                  <button className='btn btn-primary text-neutral w-full'>
-                    Logout
-                  </button>
-                </SignOutButton>
-              </li>
-            </ul>
-          </div> */}
           <UserSignIn />
         </Show>
       </div>

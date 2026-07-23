@@ -1,33 +1,54 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import toast from 'react-hot-toast';
+import { useState } from 'react';
+import { toast } from 'sonner';
+import { Trash2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { deleteProduct as deleteProductAction } from '@/actions/product';
 
-export default function DeleteProduct({ productId }) {
+interface DeleteProductProps {
+  productId: string;
+}
+
+export default function DeleteProduct({ productId }: DeleteProductProps) {
   const router = useRouter();
+  const [isPending, setIsPending] = useState(false);
+
   async function handleDeleteProduct() {
-    const res = await fetch(
-      `${process.env.NEXT_PUBLIC_BASE_URL}/api/delete-product/${productId}`,
-      {
-        method: 'DELETE',
+    if (!confirm('Are you sure you want to delete this product?')) {
+      return;
+    }
+
+    setIsPending(true);
+    try {
+      const res = await deleteProductAction(productId);
+
+      if (res.success) {
+        toast.success('Product has been successfully deleted!');
+        router.refresh();
+        router.push('/dashboard/my-product');
+      } else {
+        toast.error(res.error || 'Failed to delete product');
       }
-    );
-
-    const isDelete = await res.json();
-
-    if (isDelete.acknowledged) {
-      router.refresh();
-      router.push('/dashboard/my-product');
-      toast.success('Product is successfully deleted!');
-    } else {
-      toast.error('Some error occurred!');
+    } catch (err: any) {
+      console.error(err);
+      toast.error('Something went wrong. Please try again.');
+    } finally {
+      setIsPending(false);
     }
   }
+
   return (
-    <button
+    <Button
+      variant='destructive'
+      size='sm'
+      disabled={isPending}
       onClick={handleDeleteProduct}
-      className='btn btn-primary text-neutral'>
-      Delete
-    </button>
+      className='cursor-pointer gap-1.5'
+    >
+      <Trash2 className='h-4 w-4' />
+      <span>{isPending ? 'Deleting...' : 'Delete'}</span>
+    </Button>
   );
 }

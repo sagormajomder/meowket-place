@@ -3,21 +3,28 @@
 import { useAuth } from '@clerk/nextjs';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import toast from 'react-hot-toast';
+import { toast } from 'sonner';
 import { FaHeart, FaRegHeart } from 'react-icons/fa';
+import { toggleWishlist as toggleWishlistAction } from '@/actions/wishlist';
+
+interface AddToWishlistProps {
+  productId: string;
+  initialIsWishlisted?: boolean;
+  enableRefresh?: boolean;
+}
 
 export default function AddToWishlist({
   productId,
   initialIsWishlisted = false,
   enableRefresh = false,
-}) {
+}: AddToWishlistProps) {
   const [isWishlisted, setIsWishlisted] = useState(initialIsWishlisted);
   const [isLoading, setIsLoading] = useState(false);
   const { isSignedIn } = useAuth();
   const router = useRouter();
 
-  const toggleWishlist = async e => {
-    e.preventDefault(); // Prevent link navigation if inside a Link
+  const toggleWishlist = async (e: React.MouseEvent) => {
+    e.preventDefault();
     e.stopPropagation();
 
     if (!isSignedIn) {
@@ -28,22 +35,15 @@ export default function AddToWishlist({
 
     setIsLoading(true);
     try {
-      const res = await fetch('/api/wishlist', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ productId }),
-      });
+      const res = await toggleWishlistAction(productId);
 
-      if (!res.ok) {
-        throw new Error('Failed to update wishlist');
+      if (!res.success) {
+        throw new Error(res.error || 'Failed to update wishlist');
       }
 
-      const data = await res.json();
-      setIsWishlisted(data.isWishlisted);
+      setIsWishlisted(res.isWishlisted || false);
 
-      if (data.isWishlisted) {
+      if (res.isWishlisted) {
         toast.success('Added to wishlist');
       } else {
         toast.success('Removed from wishlist');
@@ -52,9 +52,9 @@ export default function AddToWishlist({
       if (enableRefresh) {
         router.refresh();
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error(error);
-      toast.error('Something went wrong');
+      toast.error(error.message || 'Something went wrong');
     } finally {
       setIsLoading(false);
     }
@@ -64,9 +64,10 @@ export default function AddToWishlist({
     <button
       onClick={toggleWishlist}
       disabled={isLoading}
-      className='p-2 rounded-full bg-white/80 hover:bg-white text-red-500 transition-colors shadow-sm'
-      aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}>
-      {isWishlisted ? <FaHeart size={20} /> : <FaRegHeart size={20} />}
+      className='p-2 rounded-full bg-white/90 hover:bg-white text-red-500 transition-colors shadow-sm cursor-pointer disabled:opacity-50'
+      aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
+    >
+      {isWishlisted ? <FaHeart className='h-4 w-4' /> : <FaRegHeart className='h-4 w-4' />}
     </button>
   );
 }

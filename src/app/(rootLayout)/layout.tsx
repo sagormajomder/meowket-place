@@ -12,13 +12,13 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <div className='grid grid-rows-[auto_1fr_auto] min-h-screen'>
-      <header className='shadow-sm py-1.5 sticky top-0 z-100 bg-white'>
+    <div className='grid grid-rows-[auto_1fr_auto] min-h-screen bg-background'>
+      <header className='sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/60'>
         <Container>
           <Navbar />
         </Container>
       </header>
-      <main className='min-w-0'>{children}</main>
+      <main className='min-w-0 py-10'>{children}</main>
       <Footer />
     </div>
   );

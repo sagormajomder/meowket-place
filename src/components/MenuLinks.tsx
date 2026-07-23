@@ -1,37 +1,43 @@
 'use client';
+
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { cn } from '@/lib/utils';
 
-export default function MenuLinks() {
+interface MenuLinksProps {
+  isMobile?: boolean;
+}
+
+export default function MenuLinks({ isMobile = false }: MenuLinksProps) {
   const pathname = usePathname();
+
+  const links = [
+    { name: 'Home', href: '/' },
+    { name: 'Products', href: '/products' },
+    { name: 'About Us', href: '/about' },
+    { name: 'Contact Us', href: '/contact' },
+  ];
+
   return (
     <>
-      <li>
-        <Link href='/' className={` ${pathname === '/' ? 'active' : ''}`}>
-          Home
-        </Link>
-      </li>
-      <li>
-        <Link
-          href='/products'
-          className={` ${pathname === '/products' ? 'active' : ''}`}>
-          Products
-        </Link>
-      </li>
-      <li>
-        <Link
-          href='/about'
-          className={` ${pathname === '/about' ? 'active' : ''}`}>
-          About Us
-        </Link>
-      </li>
-      <li>
-        <Link
-          href='/contact'
-          className={` ${pathname === '/contact' ? 'active' : ''}`}>
-          Contact Us
-        </Link>
-      </li>
+      {links.map((link) => {
+        const isActive = pathname === link.href;
+        return (
+          <Link
+            key={link.href}
+            href={link.href}
+            className={cn(
+              'text-sm font-medium transition-colors hover:text-primary-dark',
+              isActive
+                ? 'text-primary-dark font-semibold'
+                : 'text-muted-foreground',
+              isMobile ? 'text-base py-2 border-b border-border/40' : ''
+            )}
+          >
+            {link.name}
+          </Link>
+        );
+      })}
     </>
   );
 }

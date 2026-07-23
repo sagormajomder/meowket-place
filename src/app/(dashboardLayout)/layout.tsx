@@ -1,129 +1,121 @@
+'use client';
+
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { IoMdAddCircleOutline } from 'react-icons/io';
 import { IoListCircleOutline } from 'react-icons/io5';
 import { LuClipboardList, LuHistory } from 'react-icons/lu';
+import { Home, Menu, ShoppingBag } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Sheet, SheetContent, SheetTrigger, SheetTitle } from '@/components/ui/sheet';
+import { cn } from '@/lib/utils';
+import { useState } from 'react';
 
-export const metadata = {
-  title: 'MeowketPlace',
-  description: 'Your one‑stop shop for happy pets',
-};
+export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const [mobileOpen, setMobileOpen] = useState(false);
 
-export default function RootLayout({ children }) {
-  return (
-    <main>
-      <div className='drawer lg:drawer-open'>
-        <input id='my-drawer-4' type='checkbox' className='drawer-toggle' />
-        <div className='drawer-content'>
-          {/* Navbar */}
-          <nav className='navbar w-full bg-base-300'>
-            <label
-              htmlFor='my-drawer-4'
-              aria-label='open sidebar'
-              className='btn btn-square btn-ghost'>
-              {/* Sidebar toggle icon */}
-              <svg
-                xmlns='http://www.w3.org/2000/svg'
-                viewBox='0 0 24 24'
-                strokeLinejoin='round'
-                strokeLinecap='round'
-                strokeWidth='2'
-                fill='none'
-                stroke='currentColor'
-                className='my-1.5 inline-block size-4'>
-                <path d='M4 4m0 2a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z'></path>
-                <path d='M9 4v16'></path>
-                <path d='M14 10l2 2l-2 2'></path>
-              </svg>
-            </label>
-            <div className='px-4'>
-              <Link href='/' className='text-xl font-semibold flex'>
-                Meowket
-                <span className='text-primary-dark'>Place</span>
-              </Link>
-            </div>
-          </nav>
-          {/* Page content here */}
-          <div className='p-4'>{children}</div>
-        </div>
+  const menuLinks = [
+    {
+      name: 'Homepage',
+      href: '/',
+      icon: <Home className='h-5 w-5' />,
+    },
+    {
+      name: 'My Orders',
+      href: '/dashboard/my-orders',
+      icon: <LuHistory className='h-5 w-5' />,
+    },
+    {
+      name: 'Add Product',
+      href: '/dashboard/add-product',
+      icon: <IoMdAddCircleOutline className='h-5.5 w-5.5' />,
+    },
+    {
+      name: 'Added Products',
+      href: '/dashboard/my-product',
+      icon: <IoListCircleOutline className='h-5.5 w-5.5' />,
+    },
+    {
+      name: 'Wishlist',
+      href: '/dashboard/wishlist',
+      icon: <LuClipboardList className='h-5 w-5' />,
+    },
+  ];
 
-        <div className='drawer-side is-drawer-close:overflow-visible'>
-          <label
-            htmlFor='my-drawer-4'
-            aria-label='close sidebar'
-            className='drawer-overlay'></label>
-          <div className='flex min-h-full flex-col items-start bg-base-200 is-drawer-close:w-14 is-drawer-open:w-64'>
-            {/* Sidebar content here */}
-            <ul className='menu w-full grow'>
-              {/* List item */}
-              <li>
-                <Link
-                  href='/'
-                  className='is-drawer-close:tooltip is-drawer-close:tooltip-right'
-                  data-tip='Homepage'>
-                  {/* Home icon */}
-                  <svg
-                    xmlns='http://www.w3.org/2000/svg'
-                    viewBox='0 0 24 24'
-                    strokeLinejoin='round'
-                    strokeLinecap='round'
-                    strokeWidth='2'
-                    fill='none'
-                    stroke='currentColor'
-                    className='my-1.5 inline-block size-4'>
-                    <path d='M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8'></path>
-                    <path d='M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'></path>
-                  </svg>
-                  <span className='is-drawer-close:hidden'>Homepage</span>
-                </Link>
-              </li>
-
-              {/* List item */}
-              <li>
-                <Link
-                  href='/dashboard/my-orders'
-                  className='is-drawer-close:tooltip is-drawer-close:tooltip-right'
-                  data-tip='My Orders'>
-                  <LuHistory className='text-xl' />
-                  <span className='is-drawer-close:hidden'>My Orders</span>
-                </Link>
-              </li>
-
-              {/* Add Product */}
-              <li>
-                <Link
-                  href='/dashboard/add-product'
-                  className='is-drawer-close:tooltip is-drawer-close:tooltip-right'
-                  data-tip='Add Product'>
-                  <IoMdAddCircleOutline className='text-xl' />
-                  <span className='is-drawer-close:hidden'>Add Product</span>
-                </Link>
-              </li>
-
-              {/* Added Products */}
-              <li>
-                <Link
-                  href='/dashboard/my-product'
-                  className='is-drawer-close:tooltip is-drawer-close:tooltip-right'
-                  data-tip='Added Products'>
-                  <IoListCircleOutline className='text-xl' />
-                  <span className='is-drawer-close:hidden'>Added Products</span>
-                </Link>
-              </li>
-
-              {/* Wishlist */}
-              <li>
-                <Link
-                  href='/dashboard/wishlist'
-                  className='is-drawer-close:tooltip is-drawer-close:tooltip-right'
-                  data-tip='Wishlist'>
-                  <LuClipboardList className='text-xl' />
-                  <span className='is-drawer-close:hidden'>Wishlist</span>
-                </Link>
-              </li>
-            </ul>
-          </div>
-        </div>
+  const SidebarContent = () => (
+    <div className='flex flex-col h-full bg-muted/30 border-r border-border'>
+      {/* Brand area */}
+      <div className='p-6 border-b border-border/60 flex items-center gap-2'>
+        <ShoppingBag className='h-6 w-6 text-primary-dark' />
+        <span className='font-bold text-lg text-foreground tracking-tight'>
+          Meowket<span className='text-primary-dark'>Place</span>
+        </span>
       </div>
-    </main>
+
+      {/* Nav list */}
+      <nav className='flex-1 p-4 space-y-1.5 overflow-y-auto'>
+        {menuLinks.map((item) => {
+          const isActive = pathname === item.href;
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={() => setMobileOpen(false)}
+              className={cn(
+                'flex items-center gap-3 px-4 py-3 text-sm font-medium rounded-xl transition-all duration-200',
+                isActive
+                  ? 'bg-primary text-primary-foreground shadow-sm font-semibold'
+                  : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+              )}
+            >
+              {item.icon}
+              <span>{item.name}</span>
+            </Link>
+          );
+        })}
+      </nav>
+    </div>
+  );
+
+  return (
+    <div className='min-h-screen flex flex-col lg:flex-row bg-background'>
+      {/* Desktop Sidebar (Fixed) */}
+      <aside className='hidden lg:block lg:w-64 lg:shrink-0 lg:sticky lg:top-0 lg:h-screen'>
+        <SidebarContent />
+      </aside>
+
+      {/* Main Area */}
+      <div className='flex-1 flex flex-col min-w-0'>
+        {/* Mobile Header */}
+        <header className='lg:hidden sticky top-0 z-40 flex items-center justify-between h-16 px-4 bg-background border-b border-border'>
+          <div className='flex items-center gap-2'>
+            <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+              <SheetTrigger render={
+                <Button variant='ghost' size='icon' className='mr-2'>
+                  <Menu className='h-5 w-5' />
+                  <span className='sr-only'>Open sidebar</span>
+                </Button>
+              } />
+
+              <SheetContent side='left' className='p-0 w-64'>
+                <SheetTitle className='sr-only'>Navigation menu</SheetTitle>
+                <SidebarContent />
+              </SheetContent>
+            </Sheet>
+
+            <Link href='/' className='text-xl font-bold tracking-tight'>
+              Meowket
+              <span className='text-primary-dark'>Place</span>
+            </Link>
+          </div>
+        </header>
+
+        {/* Page Content */}
+        <main className='flex-1 p-6 lg:p-10 max-w-7xl w-full mx-auto'>
+          {children}
+        </main>
+      </div>
+    </div>
   );
 }

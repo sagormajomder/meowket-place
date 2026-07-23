@@ -1,5 +1,7 @@
 import Link from 'next/link';
 import Container from '../Container';
+import { buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 export default function HeroBanner() {
   return (
@@ -14,7 +16,7 @@ export default function HeroBanner() {
               <p className='text-xl mb-6'>
                 Select health & wellness solutions for your pets
               </p>
-              <Link href='/products' className='btn btn-primary text-neutral'>
+              <Link href='/products' className={cn(buttonVariants({ size: 'lg' }), 'rounded-full font-semibold')}>
                 Shop Now
               </Link>
             </div>

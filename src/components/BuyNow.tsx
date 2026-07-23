@@ -1,67 +1,109 @@
 'use client';
 
 import { useUser } from '@clerk/nextjs';
-import { redirect } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import toast from 'react-hot-toast';
+import { toast } from 'sonner';
+import { Plus, Minus, CreditCard } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 
-export default function BuyNow({ productName, price }) {
+interface BuyNowProps {
+  productId: string;
+  productName: string;
+  price: number;
+}
+
+export default function BuyNow({ productId, productName, price }: BuyNowProps) {
   const [quantity, setQuantity] = useState(1);
-  const { isLoaded, isSignedIn, user } = useUser();
+  const [isPending, setIsPending] = useState(false);
+  const { user, isSignedIn } = useUser();
+  const router = useRouter();
 
   async function handlePayment() {
-    const res = await fetch(
-      `${process.env.NEXT_PUBLIC_BASE_URL}/api/checkout_sessions`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          quantity,
-          price,
-          productName,
-          buyerEmail: user?.primaryEmailAddress?.emailAddress,
-        }),
-      },
-    );
-
-    const result = await res.json();
-    console.log('Result', result);
-    const { url, error = '' } = result;
-
-    if (error) {
-      toast.error(result.error);
+    if (!isSignedIn) {
+      toast.error('Please login to buy products');
+      router.push('/login');
+      return;
     }
 
-    if (url) {
-      redirect(url);
+    setIsPending(true);
+    try {
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_BASE_URL}/api/checkout_sessions`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            quantity,
+            productId,
+          }),
+        },
+      );
+
+      const result = await res.json();
+      const { url, error = '' } = result;
+
+      if (error) {
+        toast.error(error);
+      } else if (url) {
+        window.location.href = url;
+      } else {
+        toast.error('Failed to create checkout session');
+      }
+    } catch (err: any) {
+      console.error(err);
+      toast.error(err.message || 'Something went wrong');
+    } finally {
+      setIsPending(false);
     }
   }
+
   return (
-    <>
-      <p className='mb-2'>Total Price: ৳{(price * quantity).toFixed(2)}</p>
-      <div className='flex gap-2 items-center '>
-        <button
-          onClick={() => setQuantity(prevQ => prevQ + 1)}
-          className='btn rounded-full btn-success text-xl'>
-          +
-        </button>
-        <span className='text-2xl'>{quantity}</span>
-        <button
-          onClick={() => {
-            if (quantity !== 1) setQuantity(prevQ => prevQ - 1);
-          }}
-          className='btn rounded-full btn-warning text-xl'>
-          -
-        </button>
+    <div className='space-y-4'>
+      <div className='flex items-center justify-between p-3 bg-muted/40 rounded-lg'>
+        <span className='text-sm text-muted-foreground font-medium'>Total Price</span>
+        <span className='text-xl font-bold text-primary-dark'>
+          ৳ {(price * quantity).toLocaleString()}
+        </span>
       </div>
 
-      <button
+      <div className='flex gap-4 items-center'>
+        <span className='text-sm font-medium text-muted-foreground'>Quantity:</span>
+        <div className='flex items-center border border-border rounded-lg bg-card overflow-hidden'>
+          <Button
+            variant='ghost'
+            size='icon'
+            className='h-8 w-8 rounded-none'
+            onClick={() => {
+              if (quantity > 1) setQuantity(prev => prev - 1);
+            }}
+            disabled={quantity <= 1 || isPending}
+          >
+            <Minus className='h-3.5 w-3.5' />
+          </Button>
+          <span className='w-10 text-center font-semibold text-sm'>{quantity}</span>
+          <Button
+            variant='ghost'
+            size='icon'
+            className='h-8 w-8 rounded-none'
+            onClick={() => setQuantity(prev => prev + 1)}
+            disabled={isPending}
+          >
+            <Plus className='h-3.5 w-3.5' />
+          </Button>
+        </div>
+      </div>
+
+      <Button
         onClick={handlePayment}
-        className='w-full btn btn-primary text-neutral font-semibold text-lg rounded-lg shadow-lg'>
-        Buy Now
-      </button>
-    </>
+        disabled={isPending}
+        className='w-full py-6 font-semibold text-base rounded-xl shadow-md bg-gradient-to-r from-grad-1 to-grad-2 text-white hover:opacity-90 transition-opacity border-none'
+      >
+        <CreditCard className='mr-2 h-5 w-5' />
+        {isPending ? 'Processing...' : 'Buy Now'}
+      </Button>
+    </div>
   );
 }

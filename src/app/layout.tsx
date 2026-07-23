@@ -1,6 +1,7 @@
 import { ClerkProvider } from '@clerk/nextjs';
 import { Inter } from 'next/font/google';
-import { Toaster } from 'react-hot-toast';
+import { Toaster } from '@/components/ui/sonner';
+import { TooltipProvider } from '@/components/ui/tooltip';
 import './../globals.css';
 
 const inter = Inter({
@@ -18,9 +19,13 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang='en'>
-      <body>
-        <ClerkProvider>{children}</ClerkProvider>
-        <Toaster />
+      <body className={inter.className}>
+        <ClerkProvider>
+          <TooltipProvider>
+            {children}
+            <Toaster richColors closeButton position="top-right" />
+          </TooltipProvider>
+        </ClerkProvider>
       </body>
     </html>
   );
