@@ -1,7 +1,7 @@
 'use server';
 
 import { getDb } from '@/lib/db';
-import { contactSchema, ContactInput } from '@/lib/validations/contact';
+import { ContactInput, contactSchema } from '@/lib/validations/contact';
 
 export async function submitContactForm(data: ContactInput) {
   // Validate data on the server
@@ -16,7 +16,7 @@ export async function submitContactForm(data: ContactInput) {
   try {
     const db = await getDb();
     const contactsCollection = db.collection('contacts');
-    
+
     await contactsCollection.insertOne({
       ...data,
       createdAt: new Date(),
